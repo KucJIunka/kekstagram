@@ -6,4 +6,15 @@ const getRandomInteger = (min, max) => {
 
 const getRandomArrayElement = (items) => items[getRandomInteger(0, items.length - 1)];
 
-export { getRandomInteger, getRandomArrayElement };
+export {getRandomInteger, getRandomArrayElement};
+
+function debounce(callback, timeoutDelay = 500) {
+  let timeoutId;
+
+  return (...rest) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
+  };
+}
+
+export {debounce};

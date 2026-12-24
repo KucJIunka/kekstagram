@@ -19,7 +19,13 @@ const createPictureElement = (picture, onPictureClick) => {
   return pictureElement;
 };
 
+const clearPictures = () => {
+  picturesContainer.querySelectorAll('.picture').forEach((element) => element.remove());
+};
+
 const renderPictures = (pictures, onPictureClick) => {
+  clearPictures();
+
   const fragment = document.createDocumentFragment();
 
   pictures.forEach((picture) => {
