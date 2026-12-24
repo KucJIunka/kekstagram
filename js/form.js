@@ -1,11 +1,12 @@
 import {resetScale} from './scale.js';
 import {resetEffects} from './effects.js';
 import {sendData} from './api.js';
-import {showSuccessMessage, showErrorMessage} from './alerts.js';
+import {showLoadErrorAlert, showSuccessMessage, showErrorMessage} from './alerts.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 
 const SubmitButtonText = {
   IDLE: 'Опубликовать',
@@ -25,8 +26,13 @@ const overlay = form.querySelector('.img-upload__overlay');
 const cancelButton = form.querySelector('#upload-cancel');
 const submitButton = form.querySelector('.img-upload__submit');
 const fileField = form.querySelector('#upload-file');
+const previewImage = form.querySelector('.img-upload__preview img');
+const effectsPreviews = form.querySelectorAll('.effects__preview');
 const hashtagField = form.querySelector('.text__hashtags');
 const commentField = form.querySelector('.text__description');
+const defaultPreviewSrc = previewImage.src;
+let currentObjectUrl = null;
+
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
   errorTextParent: 'img-upload__field-wrapper',
@@ -40,6 +46,40 @@ const toggleSubmitButton = (isDisabled) => {
     : SubmitButtonText.IDLE;
 };
 
+const updatePhotoPreview = (file) => {
+  const fileName = file.name.toLowerCase();
+  const matches = FILE_TYPES.some((type) => fileName.endsWith(type));
+
+  if (!matches) {
+    return false;
+  }
+
+  if (currentObjectUrl) {
+    URL.revokeObjectURL(currentObjectUrl);
+  }
+
+  currentObjectUrl = URL.createObjectURL(file);
+  previewImage.src = currentObjectUrl;
+
+  effectsPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url("${currentObjectUrl}")`;
+  });
+
+  return true;
+};
+
+const resetPhotoPreview = () => {
+  previewImage.src = defaultPreviewSrc;
+  effectsPreviews.forEach((preview) => {
+    preview.style.removeProperty('background-image');
+  });
+
+  if (currentObjectUrl) {
+    URL.revokeObjectURL(currentObjectUrl);
+    currentObjectUrl = null;
+  }
+};
+
 const showModal = () => {
   resetScale();
   resetEffects();
@@ -51,6 +91,7 @@ const showModal = () => {
 const hideModal = () => {
   resetScale();
   resetEffects();
+  resetPhotoPreview();
   form.reset();
   pristine.reset();
   fileField.value = '';
@@ -77,6 +118,18 @@ const onCancelButtonClick = () => {
 };
 
 const onFileInputChange = () => {
+  const file = fileField.files[0];
+  if (!file) {
+    return;
+  }
+
+  const isValidFile = updatePhotoPreview(file);
+  if (!isValidFile) {
+    fileField.value = '';
+    showLoadErrorAlert('Поддерживаются только изображения JPG, JPEG и PNG');
+    return;
+  }
+
   showModal();
 };
 
