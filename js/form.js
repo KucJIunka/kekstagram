@@ -1,12 +1,13 @@
 import {resetScale} from './scale.js';
 import {resetEffects} from './effects.js';
 import {sendData} from './api.js';
-import {showSuccessMessage, showErrorMessage} from './alerts.js';
+import {showLoadErrorAlert, showSuccessMessage, showErrorMessage} from './alerts.js';
 import {isEscapeKey} from './util.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 
 const SubmitButtonText = {
   IDLE: 'Опубликовать',
@@ -45,15 +46,52 @@ const toggleSubmitButton = (isDisabled) => {
     : SubmitButtonText.IDLE;
 };
 
-const hideModal = () => {
-  resetScale();
-  resetEffects();
+const updatePhotoPreview = (file) => {
+  const fileName = file.name.toLowerCase();
+  const matches = FILE_TYPES.some((type) => fileName.endsWith(type));
+
+  if (!matches) {
+    return false;
+  }
+
+  if (currentObjectUrl) {
+    URL.revokeObjectURL(currentObjectUrl);
+  }
+
+  currentObjectUrl = URL.createObjectURL(file);
+  imagePreview.src = currentObjectUrl;
+
+  effectsPreviews.forEach((preview) => {
+    preview.style.backgroundImage = `url("${currentObjectUrl}")`;
+  });
+
+  return true;
+};
+
+const resetPhotoPreview = () => {
   imagePreview.src = defaultPreviewSrc;
-  effectsPreviews.forEach((preview) => preview.style.removeProperty('background-image'));
+  effectsPreviews.forEach((preview) => {
+    preview.style.removeProperty('background-image');
+  });
+
   if (currentObjectUrl) {
     URL.revokeObjectURL(currentObjectUrl);
     currentObjectUrl = null;
   }
+};
+
+const showModal = () => {
+  resetScale();
+  resetEffects();
+  overlay.classList.remove('hidden');
+  body.classList.add('modal-open');
+  document.addEventListener('keydown', onDocumentKeydown);
+};
+
+const hideModal = () => {
+  resetScale();
+  resetEffects();
+  resetPhotoPreview();
   form.reset();
   pristine.reset();
   fileField.value = '';
@@ -75,14 +113,6 @@ function onDocumentKeydown(evt) {
   }
 }
 
-const showModal = () => {
-  resetScale();
-  resetEffects();
-  overlay.classList.remove('hidden');
-  body.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-};
-
 const onCancelButtonClick = () => {
   hideModal();
 };
@@ -93,14 +123,13 @@ const onFileInputChange = () => {
     return;
   }
 
-  if (currentObjectUrl) {
-    URL.revokeObjectURL(currentObjectUrl);
+  const isValidFile = updatePhotoPreview(file);
+  if (!isValidFile) {
+    fileField.value = '';
+    showLoadErrorAlert('Поддерживаются только изображения JPG, JPEG и PNG');
+    return;
   }
-  currentObjectUrl = URL.createObjectURL(file);
-  imagePreview.src = currentObjectUrl;
-  effectsPreviews.forEach((preview) => {
-    preview.style.backgroundImage = `url("${currentObjectUrl}")`;
-  });
+
   showModal();
 };
 
