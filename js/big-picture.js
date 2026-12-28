@@ -1,9 +1,10 @@
+import {isEscapeKey} from './util.js';
+
 const COMMENTS_PER_PAGE = 5;
 
 const bigPictureElement = document.querySelector('.big-picture');
-const bigPictureImg = bigPictureElement.querySelector('.big-picture__img img');
+const bigPictureImage = bigPictureElement.querySelector('.big-picture__img img');
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
-const commentsCountElement = bigPictureElement.querySelector('.comments-count');
 const commentsListElement = bigPictureElement.querySelector('.social__comments');
 const descriptionElement = bigPictureElement.querySelector('.social__caption');
 const commentCountBlock = bigPictureElement.querySelector('.social__comment-count');
@@ -37,12 +38,8 @@ const createCommentElement = ({avatar, name, message}) => {
 const updateCommentCounter = () => {
   const total = currentComments.length;
 
-  if (shownCommentsElement && totalCommentsElement) {
-    shownCommentsElement.textContent = shownCommentsCount;
-    totalCommentsElement.textContent = total;
-  } else {
-    commentCountBlock.textContent = `${shownCommentsCount} из ${total} комментариев`;
-  }
+  shownCommentsElement.textContent = shownCommentsCount;
+  totalCommentsElement.textContent = total;
 };
 
 const renderNextComments = () => {
@@ -74,7 +71,7 @@ const onCommentsLoaderClick = (evt) => {
 };
 
 const onDocumentKeydown = (evt) => {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeBigPicture();
   }
@@ -85,16 +82,13 @@ const onCloseButtonClick = (evt) => {
   closeBigPicture();
 };
 
-function openBigPicture(photo) {
-  bigPictureImg.src = photo.url;
-  bigPictureImg.alt = photo.description;
+const openBigPicture = (photo) => {
+  bigPictureImage.src = photo.url;
+  bigPictureImage.alt = photo.description;
   likesCountElement.textContent = photo.likes;
-  commentsCountElement.textContent = Array.isArray(photo.comments)
-    ? photo.comments.length
-    : photo.comments;
   descriptionElement.textContent = photo.description;
 
-  currentComments = Array.isArray(photo.comments) ? photo.comments : [];
+  currentComments = photo.comments;
   shownCommentsCount = 0;
   commentsListElement.innerHTML = '';
 
@@ -107,7 +101,7 @@ function openBigPicture(photo) {
   commentsLoaderBlock.addEventListener('click', onCommentsLoaderClick);
   document.addEventListener('keydown', onDocumentKeydown);
   closeButtonElement.addEventListener('click', onCloseButtonClick);
-}
+};
 
 function closeBigPicture() {
   bigPictureElement.classList.add('hidden');
@@ -118,4 +112,4 @@ function closeBigPicture() {
   closeButtonElement.removeEventListener('click', onCloseButtonClick);
 }
 
-export {openBigPicture, closeBigPicture};
+export {openBigPicture};

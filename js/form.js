@@ -2,6 +2,7 @@ import {resetScale} from './scale.js';
 import {resetEffects} from './effects.js';
 import {sendData} from './api.js';
 import {showLoadErrorAlert, showSuccessMessage, showErrorMessage} from './alerts.js';
+import {isEscapeKey} from './util.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -22,17 +23,16 @@ const ErrorText = {
 
 const body = document.querySelector('body');
 const form = document.querySelector('.img-upload__form');
+const imagePreview = form.querySelector('.img-upload__preview img');
 const overlay = form.querySelector('.img-upload__overlay');
 const cancelButton = form.querySelector('#upload-cancel');
 const submitButton = form.querySelector('.img-upload__submit');
 const fileField = form.querySelector('#upload-file');
-const previewImage = form.querySelector('.img-upload__preview img');
-const effectsPreviews = form.querySelectorAll('.effects__preview');
 const hashtagField = form.querySelector('.text__hashtags');
 const commentField = form.querySelector('.text__description');
-const defaultPreviewSrc = previewImage.src;
+const effectsPreviews = form.querySelectorAll('.effects__preview');
+const defaultPreviewSrc = imagePreview.src;
 let currentObjectUrl = null;
-
 const pristine = new Pristine(form, {
   classTo: 'img-upload__field-wrapper',
   errorTextParent: 'img-upload__field-wrapper',
@@ -59,7 +59,7 @@ const updatePhotoPreview = (file) => {
   }
 
   currentObjectUrl = URL.createObjectURL(file);
-  previewImage.src = currentObjectUrl;
+  imagePreview.src = currentObjectUrl;
 
   effectsPreviews.forEach((preview) => {
     preview.style.backgroundImage = `url("${currentObjectUrl}")`;
@@ -69,7 +69,7 @@ const updatePhotoPreview = (file) => {
 };
 
 const resetPhotoPreview = () => {
-  previewImage.src = defaultPreviewSrc;
+  imagePreview.src = defaultPreviewSrc;
   effectsPreviews.forEach((preview) => {
     preview.style.removeProperty('background-image');
   });
@@ -107,7 +107,7 @@ const isTextFieldFocused = () =>
 const isErrorModalOpen = () => Boolean(document.querySelector('.error'));
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape' && !isTextFieldFocused() && !isErrorModalOpen()) {
+  if (isEscapeKey(evt) && !isTextFieldFocused() && !isErrorModalOpen()) {
     evt.preventDefault();
     hideModal();
   }
@@ -180,7 +180,7 @@ pristine.addValidator(
   ErrorText.INVALID_COMMENT_LENGTH
 );
 
-const setUserFormSubmit = (onSuccess) => {
+const setUserFormSubmit = () => {
   form.addEventListener('submit', (evt) => {
     evt.preventDefault();
 
@@ -195,9 +195,6 @@ const setUserFormSubmit = (onSuccess) => {
       .then(() => {
         hideModal();
         showSuccessMessage();
-        if (onSuccess) {
-          onSuccess();
-        }
       })
       .catch(() => {
         showErrorMessage();

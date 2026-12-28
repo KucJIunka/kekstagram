@@ -1,8 +1,10 @@
+import {isEscapeKey} from './util.js';
+
 const ALERT_SHOW_TIME = 5000;
 const successTemplate = document.querySelector('#success').content.querySelector('.success');
 const errorTemplate = document.querySelector('#error').content.querySelector('.error');
 
-function showLoadErrorAlert(message) {
+const showLoadErrorAlert = (message) => {
   const alertElement = document.createElement('div');
   alertElement.classList.add('data-error');
   alertElement.style.position = 'fixed';
@@ -22,47 +24,44 @@ function showLoadErrorAlert(message) {
   setTimeout(() => {
     alertElement.remove();
   }, ALERT_SHOW_TIME);
-}
+};
 
-function showMessageModal(template, buttonSelector, blockSelector, onCloseCallback) {
+const showMessageModal = (template, buttonSelector, blockSelector) => {
   const modalElement = template.cloneNode(true);
   const innerBlock = modalElement.querySelector(blockSelector);
   const closeButton = modalElement.querySelector(buttonSelector);
 
-  function closeModal() {
+  const closeModal = () => {
     modalElement.remove();
     document.removeEventListener('keydown', onDocumentKeydown);
-    if (onCloseCallback) {
-      onCloseCallback();
-    }
-  }
+  };
 
   function onDocumentKeydown(evt) {
-    if (evt.key === 'Escape') {
+    if (isEscapeKey(evt)) {
       evt.preventDefault();
       evt.stopPropagation();
       closeModal();
     }
   }
 
-  function onModalClick(evt) {
-    if (innerBlock && !innerBlock.contains(evt.target)) {
+  const onModalClick = (evt) => {
+    if (!innerBlock.contains(evt.target)) {
       closeModal();
     }
-  }
+  };
 
   closeButton.addEventListener('click', closeModal);
   modalElement.addEventListener('click', onModalClick);
   document.addEventListener('keydown', onDocumentKeydown);
   document.body.append(modalElement);
-}
+};
 
-function showSuccessMessage() {
+const showSuccessMessage = () => {
   showMessageModal(successTemplate, '.success__button', '.success__inner');
-}
+};
 
-function showErrorMessage(onErrorClose) {
-  showMessageModal(errorTemplate, '.error__button', '.error__inner', onErrorClose);
-}
+const showErrorMessage = () => {
+  showMessageModal(errorTemplate, '.error__button', '.error__inner');
+};
 
 export {showLoadErrorAlert, showSuccessMessage, showErrorMessage};

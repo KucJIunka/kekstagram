@@ -10,18 +10,19 @@ const Filter = {
 const filterElement = document.querySelector('.img-filters');
 let currentFilter = Filter.DEFAULT;
 let pictures = [];
+let renderFilteredPictures;
 
-const randomSort = () => Math.random() - 0.5;
+const compareRandomly = () => Math.random() - 0.5;
 
-const discussedSort = (pictureA, pictureB) =>
+const compareByComments = (pictureA, pictureB) =>
   pictureB.comments.length - pictureA.comments.length;
 
 const getFilteredPictures = () => {
   switch (currentFilter) {
     case Filter.RANDOM:
-      return [...pictures].sort(randomSort).slice(0, PICTURES_COUNT);
+      return [...pictures].sort(compareRandomly).slice(0, PICTURES_COUNT);
     case Filter.DISCUSSED:
-      return [...pictures].sort(discussedSort);
+      return [...pictures].sort(compareByComments);
     default:
       return [...pictures];
   }
@@ -43,14 +44,21 @@ const setOnFilterClick = (cb) => {
       .classList.remove('img-filters__button--active');
     clickedButton.classList.add('img-filters__button--active');
     currentFilter = clickedButton.id;
-    cb(getFilteredPictures());
+    cb();
   });
 };
 
-const init = (loadedPictures, cb) => {
-  filterElement.classList.remove('img-filters--inactive');
-  pictures = [...loadedPictures];
-  setOnFilterClick(debounce(cb));
+const init = (cb) => {
+  renderFilteredPictures = debounce(() => cb(getFilteredPictures()));
+  setOnFilterClick(renderFilteredPictures);
 };
 
-export {init, getFilteredPictures};
+const setPictures = (loadedPictures) => {
+  pictures = [...loadedPictures];
+  filterElement.classList.remove('img-filters--inactive');
+  if (currentFilter !== Filter.DEFAULT) {
+    renderFilteredPictures();
+  }
+};
+
+export {init, setPictures};

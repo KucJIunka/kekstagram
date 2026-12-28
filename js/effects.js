@@ -4,51 +4,46 @@ const EFFECTS = {
     start: 100,
     step: 1,
     formatStyle: () => 'none',
-    formatValue: () => '',
   },
   chrome: {
     range: { min: 0, max: 1 },
     start: 1,
     step: 0.1,
     formatStyle: (value) => `grayscale(${value})`,
-    formatValue: (value) => value,
   },
   sepia: {
     range: { min: 0, max: 1 },
     start: 1,
     step: 0.1,
     formatStyle: (value) => `sepia(${value})`,
-    formatValue: (value) => value,
   },
   marvin: {
     range: { min: 0, max: 100 },
     start: 100,
     step: 1,
     formatStyle: (value) => `invert(${value / 100})`,
-    formatValue: (value) => value,
   },
   phobos: {
     range: { min: 0, max: 3 },
     start: 3,
     step: 0.1,
     formatStyle: (value) => `blur(${value}px)`,
-    formatValue: (value) => value,
   },
   heat: {
     range: { min: 1, max: 3 },
     start: 3,
     step: 0.1,
     formatStyle: (value) => `brightness(${value})`,
-    formatValue: (value) => value,
   },
 };
 
-const effectLevelContainer = document.querySelector('.img-upload__effect-level');
-const effectLevelSlider = document.querySelector('.effect-level__slider');
-const effectLevelValue = document.querySelector('.effect-level__value');
-const imagePreview = document.querySelector('.img-upload__preview img');
-const effectsList = document.querySelector('.effects__list');
-const defaultEffectInput = document.querySelector('#effect-none');
+const uploadForm = document.querySelector('.img-upload__form');
+const imagePreview = uploadForm.querySelector('.img-upload__preview img');
+const effectLevelContainer = uploadForm.querySelector('.img-upload__effect-level');
+const effectLevelSlider = effectLevelContainer.querySelector('.effect-level__slider');
+const effectLevelValue = effectLevelContainer.querySelector('.effect-level__value');
+const effectsList = uploadForm.querySelector('.effects__list');
+const defaultEffectInput = effectsList.querySelector('#effect-none');
 
 let currentEffect = 'none';
 
@@ -79,7 +74,7 @@ const applyEffectStyle = (rawValue) => {
   }
 
   showSlider();
-  effectLevelValue.value = config.formatValue(numericValue);
+  effectLevelValue.value = numericValue;
   imagePreview.style.filter = config.formatStyle(numericValue);
 };
 
