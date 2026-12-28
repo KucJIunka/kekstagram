@@ -3,10 +3,12 @@ const MIN_SCALE = 25;
 const MAX_SCALE = 100;
 const DEFAULT_SCALE = 100;
 
-const scaleControlSmaller = document.querySelector('.scale__control--smaller');
-const scaleControlBigger = document.querySelector('.scale__control--bigger');
-const scaleControlValue = document.querySelector('.scale__control--value');
-const imagePreview = document.querySelector('.img-upload__preview img');
+const uploadForm = document.querySelector('.img-upload__form');
+const imagePreview = uploadForm.querySelector('.img-upload__preview img');
+const scaleElement = uploadForm.querySelector('.scale');
+const scaleControlSmaller = scaleElement.querySelector('.scale__control--smaller');
+const scaleControlBigger = scaleElement.querySelector('.scale__control--bigger');
+const scaleControlValue = scaleElement.querySelector('.scale__control--value');
 
 const applyScale = (value) => {
   scaleControlValue.value = `${value}%`;
